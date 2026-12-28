@@ -30,6 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--start", type=int, default=0, help="a second when the item was there (default: 0)")
     parser.add_argument("--end", type=int, help="a second when it was gone (default: end of the video)")
     parser.add_argument("--box", type=parse_box, help="x1,y1,x2,y2 around the item, to zoom in on it")
+    parser.add_argument("--fast", action="store_true", help="skip the double-check for a blocked view")
     parser.add_argument("--save", type=Path, help="folder for the frames just before and after")
     return parser
 
@@ -50,7 +51,7 @@ def main(argv: list[str] | None = None) -> int:
                 )
                 return answer
 
-            result = find_disappearance(probability_at, args.start, end)
+            result = find_disappearance(probability_at, args.start, end, double_check=not args.fast)
             if args.save:
                 args.save.mkdir(parents=True, exist_ok=True)
                 video.frame_at(result.gone_at - 1).save(args.save / "before.jpg")

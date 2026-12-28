@@ -1,8 +1,9 @@
 from .judge import JevError, JevJudge
 from .search import Look, NotSearchable, SearchResult, find_disappearance
-from .video import Video, crop_square
+from .video import ZOOM_SIDE, Video, crop_square, square_around
 
 __all__ = [
+    "ZOOM_SIDE",
     "JevError",
     "JevJudge",
     "Look",
@@ -11,4 +12,5 @@ __all__ = [
     "Video",
     "crop_square",
     "find_disappearance",
+    "square_around",
 ]

@@ -30,12 +30,12 @@ class YoloJudge:
     BAGS = {24, 26, 28}
     LAPTOP = {63}
 
-    def __init__(self, theft: dict, confidence: float = 0.25):
+    def __init__(self, theft: dict, box: tuple[float, ...], confidence: float = 0.25):
         from ultralytics import YOLO
 
         self._model = YOLO("yolo11m.pt")
         self._wanted = self.LAPTOP if "laptop" in theft["id"] else self.BAGS
-        self._box = theft["box"]
+        self._box = box
         self._confidence = confidence
 
     def probability(self, image: Image.Image) -> float:

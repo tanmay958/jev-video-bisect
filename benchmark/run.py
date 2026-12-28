@@ -8,7 +8,7 @@ from pathlib import Path
 
 from baselines import PixelJudge, YoloJudge
 
-from jev_video_bisect import JevJudge, Video, crop_square, find_disappearance
+from jev_video_bisect import ZOOM_SIDE, JevJudge, Video, crop_square, find_disappearance, square_around
 
 HERE = Path(__file__).parent
 CLIPS = HERE / "clips"
@@ -27,11 +27,17 @@ def download(clip: str) -> Path:
     return path
 
 
+def zoomed_box(video: Video, theft: dict) -> tuple[float, ...]:
+    left, top, side = square_around(video.frame_at(theft["start"]).size, theft["box"], 3.5)
+    x1, y1, x2, y2 = theft["box"]
+    return tuple(edge * ZOOM_SIDE / side for edge in (x1 - left, y1 - top, x2 - left, y2 - top))
+
+
 def make_judge(method: str, theft: dict, video: Video):
     if method == "pixels":
         return PixelJudge(video, theft)
-    if method == "yolo":
-        return YoloJudge(theft)
+    if method.startswith("yolo"):
+        return YoloJudge(theft, zoomed_box(video, theft) if method.endswith("zoom") else theft["box"])
     return JevJudge(theft["question"])
 
 
@@ -39,16 +45,18 @@ def seconds_off(theft: dict, second: int) -> int:
     return max(theft["last_there"] + 1 - second, second - theft["first_gone"], 0)
 
 
-def run(method: str, theft: dict) -> dict:
+def run(method: str, theft: dict, fast: bool) -> dict:
     with Video(download(theft["clip"])) as video:
         judge = make_judge(method, theft, video)
 
         def probability_at(second: int) -> float:
             frame = video.frame_at(second)
-            return judge.probability(crop_square(frame, theft["box"]) if method == "jev-zoom" else frame)
+            return judge.probability(crop_square(frame, theft["box"]) if method.endswith("zoom") else frame)
 
         began = time.monotonic()
-        result = find_disappearance(probability_at, theft["start"], theft["end"], check_ends=False)
+        result = find_disappearance(
+            probability_at, theft["start"], theft["end"], check_ends=False, double_check=not fast
+        )
         return {
             "id": theft["id"],
             "landed": result.gone_at,
@@ -61,9 +69,11 @@ def run(method: str, theft: dict) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Compare yes/no judges on five labelled thefts.")
-    parser.add_argument("method", choices=["jev", "jev-zoom", "pixels", "yolo"])
-    method = parser.parse_args().method
-    rows = [run(method, theft) for theft in json.loads((HERE / "thefts.json").read_text())]
+    parser.add_argument("method", choices=["jev", "jev-zoom", "pixels", "yolo", "yolo-zoom"])
+    parser.add_argument("--fast", action="store_true", help="plain halving, without the double-check")
+    args = parser.parse_args()
+    method = f"{args.method}-fast" if args.fast else args.method
+    rows = [run(args.method, theft, args.fast) for theft in json.loads((HERE / "thefts.json").read_text())]
     for row in rows:
         print(f"{row['id']:26} landed {row['landed']:3}s  off {row['off']:3}s  {len(row['looks'])} looks")
     found = sum(row["off"] <= TOLERANCE for row in rows)
