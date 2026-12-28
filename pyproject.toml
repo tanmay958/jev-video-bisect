@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "jev-video-bisect"
+version = "0.1.0"
+description = "Find the moment something disappears from fixed-camera video, using binary search and yes/no answers from Jev."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+dependencies = ["av>=12", "pillow>=10"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "pylint>=3"]
+yolo = ["ultralytics>=8.3"]
+
+[project.scripts]
+jev-video-bisect = "jev_video_bisect.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/jev_video_bisect"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pylint.main]
+disable = ["all"]
+enable = ["too-many-lines"]
+
+[tool.pylint.format]
+max-module-lines = 1000

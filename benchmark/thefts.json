@@ -1,0 +1,7 @@
+[
+  {"id": "suitcase", "clip": "2018-03-05/13/2018-03-05.13-15-01.13-20-01.bus.G331.r13.avi", "start": 0, "end": 300, "last_there": 208, "first_gone": 211, "box": [968, 902, 1154, 1072], "question": "Is there a suitcase standing beside the front bench at the bottom of `camera`?"},
+  {"id": "handbag", "clip": "2018-03-15/15/2018-03-15.14-55-00.15-00-00.bus.G331.r13.avi", "start": 0, "end": 300, "last_there": 115, "first_gone": 118, "box": [1120, 791, 1262, 907], "question": "Is there a handbag on the right end of the front bench in `camera`?"},
+  {"id": "black bag on black bench", "clip": "2018-03-15/15/2018-03-15.15-10-00.15-15-00.bus.G331.r13.avi", "start": 178, "end": 300, "last_there": 209, "first_gone": 214, "box": [669, 349, 779, 418], "question": "Is there a black bag on the bench next to the woman sitting near the glass doors in `camera`?"},
+  {"id": "backpack under chair", "clip": "2018-03-15/14/2018-03-15.14-50-00.14-55-00.school.G421.r13.avi", "start": 206, "end": 300, "last_there": 220, "first_gone": 222, "box": [948, 485, 1032, 594], "question": "Is there a bag on the floor under the chair at the round table near the doors in `camera`?"},
+  {"id": "laptop on table", "clip": "2018-03-15/14/2018-03-15.14-50-00.14-55-00.school.G421.r13.avi", "start": 240, "end": 300, "last_there": 259, "first_gone": 262, "box": [857, 398, 959, 431], "question": "Is there a laptop on the round table near the doors in `camera`?"}
+]
